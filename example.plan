@@ -1,0 +1,19 @@
+* Launch planit.vim                                              :vim:
+** DOING [#A] Rewrite the core in vim9 script                   :code:
+   SCHEDULED: <2026-12-08 Tue> DEADLINE: <2026-12-10 Thu>
+   - [x] parser
+   - [x] date math
+   - [ ] popup widgets
+** TODO Write the help file                                      :docs:
+   DEADLINE: <2026-12-04 Fri>
+** TODO [#B] Record a demo gif
+   SCHEDULED: <2026-12-12 Sat>
+** DONE Pick a name
+   CLOSED: [2026-12-07 Mon 10:12]
+** WAIT Feedback from early users
+
+* Notes
+Plain text works everywhere. Links look like [[https://orgmode.org][the org manual]]
+or [[*Launch planit.vim]] to jump to a heading.
+- bullets get tidied up
+- and so do `inline code` spans

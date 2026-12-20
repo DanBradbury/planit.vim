@@ -1,0 +1,175 @@
+*planit.txt*  Org-style planning for Vim, driven from one key
+
+                                  planit.vim
+
+Author:  Dan Bradbury
+License: MIT
+Requires: Vim 9.0 or newer (virtual text needs 9.0.1000)
+
+==============================================================================
+CONTENTS                                                     *planit-contents*
+
+  1. Introduction ............................ |planit-intro|
+  2. The Enter key ........................... |planit-enter|
+  3. The dashboard ........................... |planit-dashboard|
+  4. File format ............................. |planit-format|
+  5. Commands ................................ |planit-commands|
+  6. Options ................................. |planit-options|
+  7. Highlights .............................. |planit-highlights|
+  8. Coming from plan.vim .................... |planit-legacy|
+
+==============================================================================
+1. INTRODUCTION                                                 *planit-intro*
+
+planit keeps your plans in plain org-style text files (`*.plan`) and draws
+them nicely: headings become bullets, task states become coloured icons,
+checklists become boxes, and every heading shows a progress bar and a
+relative due date.
+
+There is one key to remember: <Enter>. On any line of a plan file it opens a
+menu of the things that make sense there. Every menu, picker and prompt
+works the same way:
+
+  <Up>/<Down> (or j/k in menus)   move
+  <Enter>                         choose
+  <Esc>                           back out
+  typing                          filter (in pickers)
+
+==============================================================================
+2. THE ENTER KEY                                                *planit-enter*
+
+What the menu offers depends on the line under the cursor:
+
+  On a heading or task    mark done / reopen, state, priority, schedule,
+                          deadline, tags, rename, add a task / subtask /
+                          checklist item / heading, collapse, move (up,
+                          down, promote, demote, refile), delete
+  On a checklist item     check / uncheck, add item, won't do, turn into a
+                          task, delete
+  On a link               opens it directly (URLs, files, [[*Heading]])
+  Anywhere else           add a task here, new heading, insert a date
+
+Every in-buffer menu also has: jump to heading, search all tasks, the
+dashboard and today's note.
+
+Dates are picked from a menu (today, tomorrow, this weekend, next week, ...),
+a month calendar, or typed loosely: `fri`, `+3d`, `2w`, `12/25`, `dec 25`,
+`next month`, `2027-01-15`.
+
+In insert mode <Enter> at the end of a list item continues the list
+(`- [ ] ` or `- `); <Enter> on an empty item ends it.
+
+Optional extras (disable with |g:planit_no_mappings|):
+  <Tab>     toggle the fold under the cursor
+  <S-Tab>   collapse everything / expand everything
+
+==============================================================================
+3. THE DASHBOARD                                            *planit-dashboard*
+
+`:Planit` opens the dashboard. It gathers tasks from every plan file planit
+knows about (see |g:planit_home|) and shows:
+
+  Overdue          deadline or scheduled date in the past
+  Today            scheduled or due today
+  Next 7 days      coming up this week
+  All open tasks   grouped by file
+  Done this week   collapsed by default
+
+<Enter> on a task opens its menu (the first entry jumps to it). <Enter> on a
+section or file header folds it. The button row at the top creates tasks,
+searches, filters by tag, opens today's note, browses files, or refreshes;
+<Enter> anywhere else on that row lists the same actions.
+
+Changes made from the dashboard are written to the file immediately.
+
+==============================================================================
+4. FILE FORMAT                                                 *planit-format*
+
+The format is a small subset of org-mode, so files stay readable anywhere:
+>
+  * Project                                        :work:
+  ** TODO [#A] Write the intro                     :docs:
+     SCHEDULED: <2026-12-08 Tue> DEADLINE: <2026-12-10 Thu>
+     - [ ] outline
+     - [x] research
+  ** DONE Pick a name
+     CLOSED: [2026-12-07 Mon 10:12]
+  Links: [[https://orgmode.org][org]], [[notes.plan]], [[*Project]]
+<
+States are TODO, DOING, WAIT (open) and DONE, WONT, MOVE (closed); see
+|g:planit_states|. Closing a task stamps CLOSED, reopening removes it.
+Checkbox marks: `[ ]` open, `[x]` done, `[-]` won't do, `[>]` moved.
+
+==============================================================================
+5. COMMANDS                                                  *planit-commands*
+
+:Planit                 Open the dashboard.               *:Planit*
+:PlanitMenu             Same as <Enter> in a plan file.   *:PlanitMenu*
+:PlanitToday            Open (or create) today's note.    *:PlanitToday*
+                        When the previous note has open tasks you are
+                        offered to carry them over; the originals are
+                        marked MOVE.
+:PlanitCapture [text]   Add a task to the inbox.          *:PlanitCapture*
+:PlanitSearch           Fuzzy search every task.          *:PlanitSearch*
+:PlanitJump             Jump to a heading in this file.   *:PlanitJump*
+:PlanitFiles            Open or create a plan file.       *:PlanitFiles*
+:PlanitToggle           TODO -> DONE -> TODO on the       *:PlanitToggle*
+                        heading under the cursor.
+
+A handy global mapping, if you want one: >
+  nnoremap <leader>p <Cmd>Planit<CR>
+<
+==============================================================================
+6. OPTIONS                                                    *planit-options*
+
+*g:planit_home*            Directory for your plans, the inbox and daily
+                         notes. Every `*.plan` under it is picked up.
+                         Default: `~/planit`
+*g:planit_registry*        File remembering plan files opened elsewhere.
+                         Default: `~/.planit_registry`
+*g:planit_legacy_registry* Also read `~/.plan_registry` from plan.vim.
+                         Default: 1
+*g:planit_inbox*           Default: `g:planit_home/inbox.plan`
+*g:planit_daily_dir*       Default: `g:planit_home/daily`
+*g:planit_autosave*        Write plan buffers when idle, on leaving them,
+                         and after menu actions. Default: 1
+*g:planit_decorations*     Progress bars and due dates after headings.
+                         Default: 1
+*g:planit_week_start*      0 = Sunday, 1 = Monday. Default: 1
+*g:planit_ascii*           Use plain ASCII instead of Unicode icons.
+*g:planit_icons*           Dict overriding single icons, e.g. >
+                           let g:planit_icons = {'h1': '■', 'box': '□'}
+<*g:planit_states*          List of states, in menu order: >
+                           let g:planit_states = [
+                             \ {'name': 'TODO', 'done': 0, 'icon': '○'},
+                             \ {'name': 'NEXT', 'done': 0, 'icon': '▶'},
+                             \ {'name': 'DONE', 'done': 1, 'icon': '✔'}]
+<*g:planit_no_mappings*     Skip the optional <Tab>/<S-Tab> mappings.
+
+==============================================================================
+7. HIGHLIGHTS                                              *planit-highlights*
+
+All groups are defined with `highlight default`, so a colorscheme or your
+vimrc can override them. Palettes follow 'background'.
+
+  PlanitH1 .. PlanitH6       heading levels
+  PlanitStateTODO, ...       one group per state
+  PlanitDoneTitle            closed task titles
+  PlanitPrioA/B/C            priorities
+  PlanitTag, PlanitStamp, PlanitMeta, PlanitLink, PlanitCode
+  PlanitProgressDone/Track/Count, PlanitOverdue, PlanitDueToday
+  PlanitFloat, PlanitBorder, PlanitSel, PlanitMatch   popups
+
+==============================================================================
+8. COMING FROM PLAN.VIM                                        *planit-legacy*
+
+planit reads the files written by the original plan.vim as they are:
+`** TODO: title` with a colon, the NEIN keyword (treated as WONT), the old
+CLOSED timestamp format, and the `~/.plan_registry` file. Do not load both
+plugins at once; both claim `*.plan`.
+
+  :PlanMarkDone  ->  <Enter> > Mark done   (or :PlanitToggle)
+  :PlanAll       ->  :Planit
+  :PlanOpen      ->  <Enter> on a dashboard task
+
+ vim:tw=78:ts=8:ft=help:norl:
