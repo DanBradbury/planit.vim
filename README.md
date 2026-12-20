@@ -4,6 +4,8 @@ Org-style planning for Vim 9, rewritten in Vim9 script from
 [vim-plan](https://github.com/DanBradbury/vim-plan). Plain `*.plan` text files, drawn nicely, driven
 from one key: **Enter**.
 
+![](doc/screenshot.png)
+
 ```
 ◉ Launch planit.vim                                  :vim:  ━━━━━━──── 3/5
  ◐ DOING [#A] Rewrite the core in vim9 script       :code:   2/3   ⚑ due Thu   ◷ today
