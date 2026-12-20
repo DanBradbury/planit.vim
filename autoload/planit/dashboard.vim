@@ -38,6 +38,7 @@ export def Open()
     execute 'silent file ' .. BUFNAME
     Setup()
   endif
+  Clean()
   Render()
 enddef
 
@@ -45,7 +46,22 @@ def Setup()
   setlocal buftype=nofile bufhidden=hide noswapfile nobuflisted nomodifiable
   setlocal nonumber norelativenumber nolist nowrap nospell nofoldenable
   setlocal signcolumn=no foldcolumn=0 colorcolumn= cursorline conceallevel=0
-  setlocal filetype=planitdash
+  setlocal nocursorcolumn nocursorbind noscrollbind nospell nolinebreak
+  # Keep other plugins out: they hook FileType and mark this scratch view up
+  # (trailing-whitespace matches, git signs, indent guides, linters...).
+  b:gitgutter_enabled = 0
+  b:signify_disable = 1
+  b:indentLine_enabled = 0
+  b:indent_blankline_enabled = false
+  b:miniindentscope_disable = true
+  b:ale_enabled = 0
+  b:coc_enabled = 0
+  b:coc_diagnostic_disable = 1
+  b:copilot_enabled = false
+  b:editorconfig = false
+  b:airline_whitespace_disabled = 1
+  b:strip_whitespace_on_save = 0
+  noautocmd setlocal filetype=planitdash
   nnoremap <buffer> <silent> <CR> <ScriptCmd>OnEnter()<CR>
   nnoremap <buffer> <silent> <2-LeftMouse> <ScriptCmd>OnEnter()<CR>
   nnoremap <buffer> <silent> q <ScriptCmd>Close()<CR>
@@ -53,8 +69,23 @@ def Setup()
   augroup planit_dashboard
     autocmd!
     autocmd BufEnter planit://dashboard Render()
+    autocmd BufWinEnter,WinEnter,BufEnter,CursorMoved,ModeChanged,WinResized planit://dashboard Clean()
     autocmd VimResized * OnResize()
   augroup END
+enddef
+
+# Strip window decorations other plugins add (matches, signs, guides).
+def Clean()
+  if &filetype != 'planitdash'
+    return
+  endif
+  clearmatches()
+  setlocal signcolumn=no foldcolumn=0 colorcolumn= nolist nonumber norelativenumber
+  setlocal nocursorcolumn conceallevel=0 syntax=off
+  syntax clear
+  if !empty(sign_getplaced(bufnr())[0].signs)
+    sign_unplace('*', {buffer: bufnr()})
+  endif
 enddef
 
 def OnResize()
@@ -112,6 +143,9 @@ export def Render()
     return
   endif
   var win = bufwinid(b)
+  if win > 0 && win == win_getid()
+    Clean()
+  endif
   var W = min([(win > 0 ? winwidth(win) : &columns) - 4, 110])
   out = []
   rows = []
